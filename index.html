@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#173f2b">
+  <meta name="description" content="لعبة تركيب الرسمة باستخدام شبكة مربعات وأشكال جاهزة.">
+  <title>لعبة تركيب الرسمة | Grid Drawing Game</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div>
+        <h1>لعبة تركيب الرسمة</h1>
+        <p>اختار شكل واسحبه على الشبكة، وكل شكل بيتحسب بالمربعات.</p>
+      </div>
+      <div class="settings">
+        <label>العرض (سم)<input id="boardWidth" type="number" min="1" max="1000" value="100"></label>
+        <label>الطول (سم)<input id="boardHeight" type="number" min="1" max="1000" value="75"></label>
+        <button id="applySize">تحديث الشبكة</button>
+      </div>
+    </header>
+
+    <section class="summary" aria-live="polite">
+      <span id="gridInfo">80 عمود × 60 صف</span>
+      <span>مقاس المربع: 1.25 سم × 1.25 سم</span>
+      <span id="totalInfo">إجمالي الشبكة: 4800 مربع</span>
+      <span id="usedInfo">مجموع مربعات الأشكال: 0</span>
+    </section>
+
+    <main class="workspace">
+      <aside class="library">
+        <h2>مكتبة الأشكال</h2>
+        <div class="tabs">
+          <button class="tab active" data-category="all">الكل</button>
+          <button class="tab" data-category="flowers">الورد</button>
+          <button class="tab" data-category="trees">الأشجار</button>
+          <button class="tab" data-category="scenes">القرى</button>
+        </div>
+        <div id="catalog" class="catalog"></div>
+        <p class="hint">اضغط «إضافة للشبكة» ثم اسحب الشكل لمكانه. تقدر تغيّر حجمه من الدائرة أسفل يمينه.</p>
+      </aside>
+
+      <section class="board-panel">
+        <div class="board-toolbar">
+          <strong>مساحة الرسم</strong>
+          <button id="clearBoard" class="secondary">مسح كل الأشكال</button>
+        </div>
+        <div class="board-scroll">
+          <div id="board" class="board">
+            <div id="shapesLayer" class="shapes-layer"></div>
+          </div>
+        </div>
+        <p class="hint">كل مربع = 1.25 سم. تغيير حجم الشكل يتم بوحدات مربعات كاملة.</p>
+      </section>
+    </main>
+    <footer class="footer">Grid Drawing Game</footer>
+  </div>
+  <script src="script.js" defer></script>
+</body>
+</html>
