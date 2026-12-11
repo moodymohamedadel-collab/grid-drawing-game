@@ -43,3 +43,10 @@ button.secondary,.tab{background:#e8eee9;color:#294432}
 .footer{text-align:center;color:#778278;font-size:12px;padding:18px}
 button:focus-visible,input:focus-visible{outline:3px solid #9ac6a7;outline-offset:2px}
 @media(max-width:520px){.app{padding:9px}.topbar{padding:12px}.topbar h1{font-size:20px}.summary span{flex:1 1 100%}.board-panel,.library{padding:10px}.board-toolbar{gap:8px;flex-wrap:wrap}.catalog{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.toolbar-actions,.ai-actions{display:flex;gap:8px;flex-wrap:wrap}
+.ai-preview{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 12px;padding:13px;border:1px solid #cbdccf;border-radius:12px;background:#f2f8f3}
+.ai-preview h2{font-size:16px;margin:0 0 5px;color:#214d31}
+.ai-preview p{font-size:13px}
+.ai-preview .art-next{flex-basis:100%;padding-top:8px;border-top:1px solid #d9e6db}
+@media(max-width:520px){.toolbar-actions,.ai-actions{width:100%}.toolbar-actions button,.ai-actions button{flex:1}}

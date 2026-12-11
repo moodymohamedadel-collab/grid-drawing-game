@@ -131,3 +131,73 @@ function updateTotals(){
 }
 $("clearBoard").addEventListener("click",()=>{placed.forEach(p=>p.el?.remove());placed.length=0;selectedId=null;updateTotals();});
 renderCatalog();setBoardSize();
+
+// Smart Arrange: تحسين محلي لتوزيع الأشكال مع الاحتفاظ بنسخة من ترتيب اللاعب.
+let originalLayout = null;
+let suggestedLayout = null;
+const preview = $("aiPreview");
+
+function overlaps(a,b,gap=0){
+  return !(a.x+a.w+gap<=b.x || b.x+b.w+gap<=a.x || a.y+a.h+gap<=b.y || b.y+b.h+gap<=a.y);
+}
+function smartArrange(){
+  if(!placed.length){
+    $("aiMessage").textContent="ضيف شكل واحد على الأقل قبل إنهاء الرسم.";
+    preview.hidden=false;
+    return;
+  }
+  originalLayout=placed.map(p=>({uid:p.uid,x:p.x,y:p.y,w:p.w,h:p.h}));
+  const ordered=[...placed].sort((a,b)=>(b.w*b.h)-(a.w*a.h));
+  const occupied=[];
+  const result=new Map();
+  const centerX=columns/2, centerY=rows/2;
+
+  for(const p of ordered){
+    const maxX=Math.max(0,columns-p.w), maxY=Math.max(0,rows-p.h);
+    let best=null;
+    // نبحث أولاً عن مكان لا يلتصق بالأشكال الأخرى بمربع واحد على الأقل.
+    for(const gap of [1,0]){
+      for(let y=0;y<=maxY;y++) for(let x=0;x<=maxX;x++){
+        const candidate={uid:p.uid,x,y,w:p.w,h:p.h};
+        if(occupied.some(o=>overlaps(candidate,o,gap))) continue;
+        const dx=x-p.x, dy=y-p.y;
+        const cx=x+p.w/2, cy=y+p.h/2;
+        const centerPenalty=((cx-centerX)**2+(cy-centerY)**2)*0.012;
+        const movementPenalty=(dx*dx+dy*dy);
+        const score=movementPenalty+centerPenalty;
+        if(!best || score<best.score) best={...candidate,score};
+      }
+      if(best) break;
+    }
+    if(!best) best={uid:p.uid,x:p.x,y:p.y,w:p.w,h:p.h,score:0};
+    occupied.push(best);
+    result.set(p.uid,{x:best.x,y:best.y});
+  }
+  suggestedLayout=placed.map(p=>({uid:p.uid,...result.get(p.uid)}));
+  suggestedLayout.forEach(pos=>{
+    const p=placed.find(item=>item.uid===pos.uid);
+    if(p){p.x=pos.x;p.y=pos.y;renderOne(p);}
+  });
+  $("aiMessage").textContent="Smart Arrange اقترح توزيعًا جديدًا. قارن النتيجة بالشكل الأصلي، واعتمدها أو ارجع.";
+  $("artNextStep").hidden=true;
+  preview.hidden=false;
+}
+
+$("finishDrawing").addEventListener("click",smartArrange);
+$("acceptArrange").addEventListener("click",()=>{
+  if(!suggestedLayout) return;
+  originalLayout=null;
+  $("aiMessage").textContent="تم اعتماد الترتيب المحسّن. رسمك الأصلي لم يتغير في مكتبة الأشكال.";
+  $("artNextStep").hidden=false;
+  suggestedLayout=null;
+});
+$("undoArrange").addEventListener("click",()=>{
+  if(originalLayout){
+    originalLayout.forEach(pos=>{
+      const p=placed.find(item=>item.uid===pos.uid);
+      if(p){p.x=pos.x;p.y=pos.y;renderOne(p);}
+    });
+  }
+  originalLayout=null;suggestedLayout=null;preview.hidden=true;
+});
+
